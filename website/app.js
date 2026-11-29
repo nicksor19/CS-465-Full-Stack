@@ -1,3 +1,5 @@
+const apiRouter = require('./app_api/routes/index');
+require('./app_api/models/db');
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -27,6 +29,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/api', apiRouter);
 app.use('/', indexRouter);
 app.use('/travel', travelRouter);
 app.use('/users', usersRouter);
