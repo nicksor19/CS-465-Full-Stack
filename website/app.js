@@ -12,6 +12,7 @@ var travelRouter = require('./app_server/routes/travel');
 var usersRouter = require('./routes/users');
 
 var app = express();
+app.use(require('cors')({origin:'http://localhost:4200'}));
 
 app.set('views', [
   path.join(__dirname, 'app_server', 'views'),

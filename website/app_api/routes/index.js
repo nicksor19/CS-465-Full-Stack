@@ -1,8 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const tripsController = require('../controllers/trips');
+const trips = require('../controllers/trips');
 
-router.get('/trips', tripsController.tripsList);
-router.get('/trips/:tripCode', tripsController.tripsFindByCode);
+router.route('/trips')
+    .get(trips.tripsList)
+    .post(trips.tripsAddTrip);
+
+router.route('/trips/:tripCode')
+    .get(trips.tripsFindByCode)
+    .put(trips.tripsUpdateTrip)
+    .delete(trips.tripsDeleteTrip);
 
 module.exports = router;

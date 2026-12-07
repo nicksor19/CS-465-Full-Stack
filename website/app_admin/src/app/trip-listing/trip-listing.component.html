@@ -1,0 +1,50 @@
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container">
+    <span class="navbar-brand">Travlr Getaways Administration</span>
+  </div>
+</nav>
+
+<div class="container pb-5">
+  <div *ngIf="message()" class="alert alert-info">
+    {{message()}}
+  </div>
+
+  <div *ngIf="!showForm()">
+    <div class="d-flex justify-content-between mb-4">
+      <h2>Trip Listing</h2>
+      <button class="btn btn-success" (click)="add()">Add Trip</button>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4" *ngFor="let item of trips()">
+        <app-trip-card [trip]="item"
+          (edit)="edit($event)"
+          (remove)="remove($event)">
+        </app-trip-card>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showForm()" class="card p-4">
+    <h2>{{editing ? 'Edit Trip' : 'Add Trip'}}</h2>
+
+    <form (ngSubmit)="save()" #form="ngForm">
+      <div *ngFor="let field of fields" class="mb-3">
+        <label class="form-label text-capitalize">{{field}}</label>
+        <input class="form-control"
+          [type]="field === 'start' ? 'date' : 'text'"
+          [name]="field"
+          [(ngModel)]="trip[field]"
+          required>
+      </div>
+
+      <button class="btn btn-success me-2"
+        type="submit" [disabled]="form.invalid">
+        {{editing ? 'Update Trip' : 'Save Trip'}}
+      </button>
+
+      <button class="btn btn-secondary" type="button"
+        (click)="showForm.set(false)">Cancel</button>
+    </form>
+  </div>
+</div>

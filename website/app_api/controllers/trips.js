@@ -1,37 +1,44 @@
 const Trip = require('../models/travlr');
 
-const tripsList = async (req, res) => {
+const handle = fn => async (req, res) => {
     try {
-        const trips = await Trip.find({});
-        return res.status(200).json(trips);
+        await fn(req, res);
     } catch (err) {
-        return res.status(500).json({
-            message: 'Database error'
-        });
+        res.status(400).json({error: err.message});
     }
 };
 
-const tripsFindByCode = async (req, res) => {
-    try {
-        const trips = await Trip.find({
-            code: req.params.tripCode
-        });
+exports.tripsList = handle(async (req, res) => {
+    res.json(await Trip.find({}));
+});
 
-        if (trips.length === 0) {
-            return res.status(404).json({
-                message: 'Trip not found'
-            });
-        }
+exports.tripsFindByCode = handle(async (req, res) => {
+    const trip = await Trip.findOne({code: req.params.tripCode});
+    if (!trip) return res.sendStatus(404);
+    res.json(trip);
+});
 
-        return res.status(200).json(trips[0]);
-    } catch (err) {
-        return res.status(500).json({
-            message: 'Database error'
-        });
-    }
-};
+exports.tripsAddTrip = handle(async (req, res) => {
+    res.status(201).json(await Trip.create(req.body));
+});
 
-module.exports = {
-    tripsList,
-    tripsFindByCode
-};
+exports.tripsUpdateTrip = handle(async (req, res) => {
+    const data = {...req.body};
+    delete data._id;
+    delete data.__v;
+    const trip = await Trip.findOneAndUpdate(
+        {code: req.params.tripCode},
+        data,
+        {new: true, runValidators: true}
+    );
+    if (!trip) return res.sendStatus(404);
+    res.json(trip);
+});
+
+exports.tripsDeleteTrip = handle(async (req, res) => {
+    const trip = await Trip.findOneAndDelete({
+        code: req.params.tripCode
+    });
+    if (!trip) return res.sendStatus(404);
+    res.sendStatus(204);
+});
