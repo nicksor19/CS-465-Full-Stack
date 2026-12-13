@@ -1,16 +1,6 @@
-import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideHttpClient } from '@angular/common/http';
-import { TripListingComponent } from './app/trip-listing/trip-listing.component';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
 
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [TripListingComponent],
-  template: '<app-trip-listing></app-trip-listing>'
-})
-class App {}
-
-bootstrapApplication(App, {
-  providers: [provideHttpClient()]
-}).catch(console.error);
+bootstrapApplication(App, appConfig)
+  .catch(err => console.error(err));
